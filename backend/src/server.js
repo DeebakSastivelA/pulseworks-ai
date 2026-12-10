@@ -1,3 +1,8 @@
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+
+
+
 import "dotenv/config";
 import express from "express";
 import http from "http";
@@ -15,8 +20,7 @@ import Workspace from "./models/Workspace.js";
 import wsUserMap from "./models/wsUserMap.js";
 import User from "./models/User.js";
 import morgan from "morgan"
-import mongoose from "mongoose";
-import logger from "./utils/logger.js";
+import logger from "./config/logger.js";
 
 
 
