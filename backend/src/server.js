@@ -25,12 +25,11 @@ import logger from "./config/logger.js";
 const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
-  "https://vercel.app",
+  "https://pulseworks-ai-vercel.app",
   ...(process.env.CLIENT_URL
     ? [process.env.CLIENT_URL.replace(/\/$/, "")]
     : []),
 ];
-
 const corsOptions = {
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
