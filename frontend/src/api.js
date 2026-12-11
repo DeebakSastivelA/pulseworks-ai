@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const sessionToken = sessionStorage.getItem("token");
-//runs before every request  : attach the token if we have one
+// runs before every request : attach the token if we have one
 if (sessionToken) {
   if (!localStorage.getItem("token")) {
     localStorage.setItem("token", sessionToken);
@@ -9,8 +9,10 @@ if (sessionToken) {
   sessionStorage.removeItem("token");
 }
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
 const api = axios.create({
-  baseURL: "http://localhost:3000/api",
+  baseURL: `${API_BASE}/api`,
 });
 
 api.interceptors.request.use((config) => {

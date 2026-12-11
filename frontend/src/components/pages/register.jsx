@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { z } from "zod";
 
-const API_URL = "http://localhost:3000/api/auth";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/api/auth`;
 
 const registerSchema = z.object({
   name: z.string().trim().min(1, "Name is required."),
