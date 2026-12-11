@@ -26,18 +26,29 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "https://vercel.app",
-  process.env.CLIENT_URL,
-].filter(Boolean);
+  ...(process.env.CLIENT_URL
+    ? [process.env.CLIENT_URL.replace(/\/$/, "")]
+    : []),
+];
 
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked origin: ${origin}`));
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+};
 
 const app = express();
 
+app.use(cors(corsOptions));
+app.options("/{*splat}", cors(corsOptions));
 app.use(express.json());
-
-app.use(cors({
-  origin: allowedOrigins,
-  credentials: true,
-}));
 
 // Middleware
 app.use((req, res, next) => {
@@ -113,6 +124,7 @@ workSpaceRouter.get("/", async (req, res) => {
 
   } catch (error) {
     console.error("Unable to load workspaces:", error);
+
     return res.status(500).json({
       message: "Unable to load workspaces."
     });
@@ -262,21 +274,21 @@ app.get("/", (req, res) => {
   });
 });
 
+// MongoDB connection
 mongoose.connect(process.env.MONGO_URL)
   .then(() => {
     console.log("MongoDB connected");
 
     const httpServer = http.createServer(app);
 
+    // Socket.IO CORS configuration
     const io = new Server(httpServer, {
-      cors: {
-        origin: allowedOrigins,
-        credentials: true,
-      },
+      cors: corsOptions,
     });
 
     app.set("io", io);
 
+    // Socket.IO authentication
     io.use((socket, next) => {
       const token = socket.handshake.auth?.token;
 
@@ -317,6 +329,7 @@ mongoose.connect(process.env.MONGO_URL)
       socket.on("disconnect", () => {});
     });
 
+    // Render dynamic port
     const PORT = process.env.PORT || 3000;
 
     httpServer.listen(PORT, () => {
